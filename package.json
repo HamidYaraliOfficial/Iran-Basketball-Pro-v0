@@ -1,0 +1,27 @@
+{
+  "name": "iran-basketball-pro",
+  "version": "1.0.0",
+  "description": "Iran Basketball Pro — بسکتبال حرفه‌ای ایران. Offline 2.5D basketball game (HTML5 canvas) packaged as an Android WebView app.",
+  "private": true,
+  "license": "MIT",
+  "author": "Hamid Yarali & Hamed Yarali",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/sim.test.mjs && node tests/league.test.mjs && node tests/userbot.test.mjs",
+    "e2e": "python3 tests/e2e.py && python3 tests/e2e_modes.py && python3 tests/e2e_legacy.py",
+    "apk": "node scripts/build-apk.mjs",
+    "keystore": "node scripts/make-keystore.mjs",
+    "template": "bash scripts/make-template.sh",
+    "icons": "python3 scripts/make_icons.py",
+    "screenshots": "python3 scripts/make_screenshots.py && python3 scripts/make_banner.py"
+  },
+  "devDependencies": {
+    "es-check": "^9.9.1",
+    "esbuild": "^0.28.2",
+    "vazirmatn": "^33.0.3"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}
