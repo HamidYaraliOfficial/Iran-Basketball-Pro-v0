@@ -1,0 +1,50 @@
+import groovy.json.JsonSlurper
+
+plugins { id 'com.android.application' }
+
+// versionName comes from ../../package.json; versionCode = major*10000 + minor*100 + patch
+def pkg = new JsonSlurper().parse(file('../../package.json'))
+def (maj, min, pat) = pkg.version.tokenize('.').collect { it as int }
+
+def ksProps = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+def env = System.getenv()
+def storeFileVal = env['ANDROID_KEYSTORE_FILE'] ?: ksProps['storeFile']
+
+android {
+    namespace 'com.hamidyarali.iranbasketballpro'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.hamidyarali.iranbasketballpro'
+        minSdk 24
+        targetSdk 34
+        versionCode maj * 10000 + min * 100 + pat
+        versionName pkg.version
+    }
+    signingConfigs {
+        release {
+            if (storeFileVal) {
+                storeFile file(storeFileVal)
+                storePassword env['ANDROID_KEYSTORE_PASSWORD'] ?: ksProps['storePassword']
+                keyAlias env['ANDROID_KEY_ALIAS'] ?: ksProps['keyAlias']
+                keyPassword env['ANDROID_KEY_PASSWORD'] ?: ksProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            debuggable false
+            // No fallback to the debug key: a release build without a real key must fail.
+            if (!storeFileVal) { throw new GradleException('Release keystore missing: provide keystore.properties or ANDROID_KEYSTORE_* env vars (see README).') }
+            signingConfig signingConfigs.release
+        }
+    }
+    sourceSets { main { assets.srcDirs = ['build/generated-assets'] } }
+    lint { abortOnError false }
+}
+
+// copy the web bundle (../../www) into assets/www before packaging
+tasks.register('copyWww', Copy) { from('../../www'); into('build/generated-assets/www') }
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach { dependsOn 'copyWww' }
